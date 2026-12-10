@@ -20,6 +20,11 @@ input{flex:1;min-width:200px}main{max-width:1100px;margin:auto;padding:18px 20px
 .more ul{padding-left:18px;margin:6px 0}.why{color:var(--mut)}
 section.txt{max-width:1100px;margin:auto;padding:10px 20px 30px;color:var(--mut)}section.txt h2{color:var(--tx);font:600 22px Georgia,serif}
 .cta{position:fixed;right:16px;bottom:16px;background:var(--acc);color:#1b1306;padding:11px 16px;border-radius:99px;font-weight:600;text-decoration:none;box-shadow:0 4px 18px #0008}
+.ov{max-width:1100px;margin:auto;padding:4px 20px 18px}.ov h2,.nm h2{font:600 22px Georgia,serif;margin:14px 0 4px}.ov p{color:var(--mut);margin:0 0 6px;font-size:14px}
+.fig{position:relative;height:460px}.fig svg{position:absolute;inset:0;width:100%;height:100%}.fig text{font:12.5px system-ui,sans-serif;fill:var(--tx);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.key{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mut)}.key i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+.nm{max-width:1100px;margin:auto;padding:0 20px 10px}.nm .sc{overflow-x:auto}.nm table{width:100%;border-collapse:collapse;font-size:13.5px}.nm th{text-align:left;color:var(--mut);font-weight:500;border-bottom:1px solid var(--line);padding:6px 8px 6px 0}
+.nm td{border-bottom:1px solid var(--line);padding:7px 8px 7px 0;vertical-align:top}.nm td.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 a{color:var(--acc)}footer{max-width:1100px;margin:auto;padding:20px 20px 80px;color:var(--mut);font-size:13px}
 </style></head><body>
 <header>
@@ -34,7 +39,14 @@ a{color:var(--acc)}footer{max-width:1100px;margin:auto;padding:20px 20px 80px;co
 <div class="stat"><b>123</b><span>earlier studies (own checks)</span></div>
 <div class="stat"><b>4×</b><span>re-tested every year</span></div></div>
 <p class="lead">Tip: a profit with a high "t" can still fail -- usually because simply holding the stock made as much. The red line on each card says why it failed.</p>
+<p class="lead"><a href="verdicts.csv" download><b>Download every verdict (CSV) &rarr;</b></a> open data: name, rules, trades, result, t and verdict for all 1268 tests.</p>
 </header>
+<section class="ov"><h2>Every test on one chart</h2>
+<p>Each dot is one strategy, placed at its t-statistic; the shaded band is the pass bar (2.2 to 2.9, higher when more variants of an idea were tried). Dots right of the band still fail when holding the stock did as well, or random entries did better.</p>
+<div class="fig"><svg id="ovs" role="img" aria-label="t-statistic of every strategy by category"></svg></div>
+<div class="key"><span><i style="background:var(--pass)"></i>PASS</span><span><i style="background:var(--fail)"></i>FAIL</span><span><i style="background:var(--shelf)"></i>Shelved / mixed</span></div></section>
+<section class="nm"><h2>The strongest-looking failures</h2><p style="color:var(--mut);margin:0 0 8px;font-size:14px">The 20 highest t-statistics that still failed, and what killed each one.</p>
+<div class="sc"><table><thead><tr><th>Strategy</th><th class="r">t</th><th class="r">Trades</th><th>Why it failed</th></tr></thead><tbody id="nmb"></tbody></table></div></section>
 <div class="bar"><input id="q" placeholder="Search: RSI, supertrend, expiry, momentum..."><select id="v"><option value="">All results</option><option>FAIL</option><option>PASS</option><option>SHELVED</option><option>EARLY-PASS</option><option>MIXED</option><option>PENDING</option></select><select id="cat"><option value="">All types</option></select><select id="src"><option value="">All sources</option></select><button id="tv" style="background:#e8a33d;color:#1b1306;border:0;border-radius:8px;padding:9px 14px;font-weight:600;cursor:pointer">Verdict table</button></div>
 <main id="g"></main>
 <section class="txt">
@@ -61,5 +73,21 @@ g.style.display='';g.innerHTML=rows.map(d=>`<div class="c"><span class="v ${d.ve
 <div class="n">${d.trades!=null?`<span><b>${d.trades.toLocaleString('en-IN')}</b> trades</span>`:''}${d.metric!=null?`<span><b>${d.metric>0?'+':''}${d.metric.toLocaleString('en-IN')}</b> ${esc(d.unit)}</span>`:''}${d.t!=null?`<span>t <b>${d.t}</b> (needed ${d.t_req})</span>`:''}</div><div class="w ${d.verdict}">${esc(d.why||'')}</div>
 <div class="more"><div class="why">${esc(d.status)} · tested ${d.tested}${d.placebo!=null?` · beat ${d.placebo}% of random copies`:''}</div>${d.rules.length?'<ul>'+d.rules.map(r=>`<li>${esc(r)}</li>`).join('')+'</ul>':''}</div></div>`).join('')||'<p>No match.</p>';}
 ['q','v','cat','src'].forEach(i=>document.getElementById(i).addEventListener('input',draw));
+{const ok=D.filter(d=>d.t!=null);
+const fails=ok.filter(d=>d.verdict=='FAIL').sort((a,b)=>b.t-a.t).slice(0,20);
+document.getElementById('nmb').innerHTML=fails.map(d=>`<tr><td><b>${esc(d.name)}</b><br><span class="tag">${esc(d.cat)}</span></td><td class="r">${d.t.toFixed(2)}</td><td class="r">${d.trades!=null?d.trades.toLocaleString('en-IN'):''}</td><td>${esc(d.why||'')}</td></tr>`).join('');
+const cnt={};ok.forEach(d=>cnt[d.cat]=(cnt[d.cat]||0)+1);
+const top=Object.keys(cnt).filter(k=>k!=='Other').sort((a,b)=>cnt[b]-cnt[a]).slice(0,11);const OT='All other types';
+const rowOf=d=>top.includes(d.cat)?d.cat:OT;const cats=[...top,OT];
+const s=document.getElementById('ovs');
+const ov=()=>{const W=s.clientWidth,H=s.clientHeight,nar=W<560,L=nar?8:190,R=14,T=22,B=30,lo=-4,hi=8;
+const x=v=>L+(Math.max(lo,Math.min(hi,v))-lo)/(hi-lo)*(W-L-R),rh=(H-T-B)/cats.length;let sd=11;const rn=()=>(sd=sd*16807%2147483647)/2147483647;
+let h=`<rect x="${x(2.2)}" y="${T-10}" width="${x(2.9)-x(2.2)}" height="${H-B-T+10}" fill="#e8a33d" opacity=".16"/><text x="${x(2.9)+5}" y="${T-6}" fill="var(--acc)">pass bar</text>`;
+for(let v=-4;v<=8;v+=2)h+=`<line x1="${x(v)}" x2="${x(v)}" y1="${T}" y2="${H-B}" stroke="var(--line)"/><text x="${x(v)}" y="${H-B+18}" text-anchor="middle" fill="var(--mut)">${v<=lo?'≤'+v:v>=hi?'≥'+v:v}</text>`;
+cats.forEach((c,i)=>{const y0=T+i*rh;h+=`<line x1="0" x2="${W-R}" y1="${y0}" y2="${y0}" stroke="var(--line)" opacity=".6"/>`+(nar?`<text x="${L}" y="${y0+13}" fill="var(--mut)">${esc(c)} (${c==OT?ok.filter(d=>rowOf(d)==OT).length:cnt[c]})</text>`:`<text x="${L-10}" y="${y0+rh/2+4}" text-anchor="end">${esc(c)} <tspan fill="var(--mut)">${c==OT?ok.filter(d=>rowOf(d)==OT).length:cnt[c]}</tspan></text>`)});
+const col=v=>v=='PASS'?'var(--pass)':v=='FAIL'?'var(--fail)':'var(--shelf)';
+ok.slice().sort((a,b)=>(a.verdict=='PASS')-(b.verdict=='PASS')).forEach(d=>{const i=cats.indexOf(rowOf(d)),y0=T+i*rh,top=nar?y0+17:y0+4,sp=(nar?rh-20:rh-8);
+h+=`<circle cx="${x(d.t)}" cy="${top+rn()*sp}" r="${d.verdict=='PASS'?5:2.6}" fill="${col(d.verdict)}" opacity="${d.verdict=='PASS'?1:.6}"><title>${esc(d.name)}: t ${d.t}</title></circle>`});
+s.innerHTML=h};const ro=new ResizeObserver(ov);ro.observe(s);}
 g.addEventListener('click',e=>{const c=e.target.closest('.c');if(c)c.classList.toggle('open')});draw();
 </script></body></html>
