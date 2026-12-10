@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F&amp;O strategy scorecard</title>
+<meta name="claude:search" content="A research scorecard of about 75 NIFTY and stock F&O strategies tested on 2020-2026 NSE data: option selling, option buying, hedged structures, open-interest positioning signals and live paper loops. A strip chart plots each strategy's t-statistic against the pass bar, followed by ruled tables with a worked example per family and the takeaways. Also called a backtest graveyard or strategy verdict table.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a research bulletin, finding first, ruled tables
+   IDEA a central bank's statistical bulletin page: one strip chart, then numbered-free ruled tables of results
+   PICTURE strip chart, one row per strategy family, each dot a strategy at its t-statistic, pass bar as a vertical rule
+   COLOUR white ground, ink #14161a, deep teal #0b5d63 for the pass, brick #b4442b for high-t failures, rule grey; night #0d1416
+   TYPE Libre Caslon Text for title and headings + Inter for text and figures
+   LAYOUT title and finding across the top, figures row, chart full width; tables in bands below; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e6ebec);--mut:light-dark(#5b636b,#9aa6ab);--rule:light-dark(#d9dde0,#26343a);--teal:light-dark(#0b5d63,#4fc1c9);--brick:light-dark(#b4442b,#ee8a70);--dot:light-dark(#8a949c,#6f7f86);--panel:light-dark(#f4f6f6,#121d21)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,52px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;letter-spacing:-.02em;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,4.6vw,50px);max-width:20ch}
+h2{font-size:clamp(23px,2.6vw,30px);margin-bottom:12px}
+.lede{font-size:17px;max-width:68ch;margin:14px 0 0}
+.meta{color:var(--mut);font-size:14px;margin-top:10px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:0;border-top:1px solid var(--ink);margin-top:26px}
+.figs div{padding:12px 16px 12px 0;border-bottom:1px solid var(--rule)}
+.figs b{display:block;font:400 clamp(28px,3.4vw,40px)/1.1 "Libre Caslon Text",Georgia,serif;white-space:nowrap}
+.figs span{color:var(--mut);font-size:14px}
+.teal{color:var(--teal)}.brick{color:var(--brick)}
+.fig{position:relative;min-height:400px;margin-top:22px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Inter,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.key{display:flex;flex-wrap:wrap;gap:6px 20px;color:var(--mut);font-size:14px;margin-top:8px}
+.key i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.nav{display:flex;gap:18px;overflow-x:auto;border-block:1px solid var(--rule);padding:10px max(5vw,16px);font-size:14px;background:var(--bg)}
+.nav a{flex:none;color:var(--ink);text-decoration:none}.nav a:hover{color:var(--teal)}
+@media(min-width:900px){.nav{position:sticky;top:0;z-index:2}}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.2fr);gap:clamp(18px,3vw,44px)}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.two p{margin:0 0 10px;max-width:60ch}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:600;font-size:13px;color:var(--mut);border-bottom:1px solid var(--ink);padding:8px 10px 6px 0}
+td{border-bottom:1px solid var(--rule);padding:9px 10px 9px 0;vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.v{font-weight:600;white-space:nowrap}.v.p{color:var(--teal)}.v.f{color:var(--brick)}.v.o{color:var(--mut)}
+.ex{color:var(--mut);font-size:14px}
+.take{display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:18px;margin-top:6px}
+.take div{border-top:2px solid var(--ink);padding-top:10px}
+.take b{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;font-size:20px;display:block;margin-bottom:4px}
+.alt{background:var(--panel)}
+ul{margin:6px 0 0;padding-left:20px}li{margin:4px 0}
+footer{color:var(--mut);font-size:13px}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 6px 6px 0}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--rule)}.stack td{border:0;padding:2px 0;display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px;text-align:left}.stack td::before{content:attr(data-l);color:var(--mut)}.stack td.n{text-align:left}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>One F&amp;O strategy in about 75 passed: a weekly strangle sold only when options are expensive</h1>
+<p class="lede">Every NIFTY and stock F&amp;O idea we tested on real NSE prices from 2020 to 2026, with rules frozen before the test. Selling options every week fails; selling them only when implied volatility is rich passes. Open-interest signals look strong, but they only pick up the market's rise.</p>
+<p class="meta">Research engine and earlier studies, July–December 2026. Updated 10 Dec 2026. <a href="index.html" style="color:inherit">Back to the strategy graveyard</a></p>
+<div class="figs">
+<div><b>~75</b><span>F&amp;O strategies tested</span></div>
+<div><b class="teal">1</b><span>passed the full gate</span></div>
+<div><b class="brick">13</b><span>cleared the t bar, failed against holding</span></div>
+<div><b>2.39</b><span>pass bar on t (3 variants of an idea)</span></div>
+</div>
+<div class="fig"><svg id="strip" role="img" aria-label="Strip chart of t-statistics by strategy family"></svg></div>
+<div class="key"><span><i style="background:var(--teal)"></i>Passed</span><span><i style="background:var(--brick)"></i>t above the bar, but no better than holding the stocks</span><span><i style="background:var(--dot)"></i>Failed on t</span></div>
+</div></header>
+
+<nav class="nav"><a href="#selling">Selling options</a><a href="#buying">Buying volatility</a><a href="#hedged">Hedged</a><a href="#positioning">F&amp;O positioning</a><a href="#paper">Paper and earlier studies</a><a href="#takeaways">Takeaways</a></nav>
+
+<section class="band" id="selling"><div class="wrap two">
+<div><h2>Selling options works only with a volatility filter</h2>
+<p>27 NIFTY structures were priced on real NSE end-of-day option prices, 1 lot, with full costs.</p>
+<p><b>Example that passed.</b> Sell a call and a put about 0.15 delta away (roughly 3–4%) on the weekly expiry, only when India VIX sits above its 1-year 60th percentile gap over 20-day realised volatility and VIX is between 11 and 20. Every year was positive, and the worst trade was −₹16k a lot.</p>
+<p><b>Same strikes, no filter:</b> t 0.84, and the worst trade was −₹58.6k. The filter is the edge.</p></div>
+<div class="scroll"><table class="stack"><thead><tr><th>Strategy</th><th class="n">Trades</th><th class="n">Net ₹/trade</th><th class="n">t</th><th>Verdict</th></tr></thead><tbody id="tSell"></tbody></table></div>
+</div></section>
+
+<section class="band alt" id="buying"><div class="wrap two">
+<div><h2>Buying volatility loses to time decay and costs</h2>
+<p><b>Example.</b> Buy a straddle on an F&amp;O stock 5 days before its results and sell the day before. Options did get dearer into results (+2.9% of premium before costs), but stock-option costs are about 3.5%, so the net was −0.8% across 4,682 trades.</p></div>
+<div class="scroll"><table class="stack"><thead><tr><th>Strategy</th><th class="n">Trades</th><th class="n">Net</th><th class="n">t</th><th>Verdict</th></tr></thead><tbody id="tBuy"></tbody></table></div>
+</div></section>
+
+<section class="band" id="hedged"><div class="wrap two">
+<div><h2>Hedged structures smoothed returns but added nothing</h2>
+<p><b>Example.</b> A RELIANCE covered call collected 2.53% a month and paid back 2.69% a month on the 42% of months that finished in the money, so the net call income was about zero. It only smoothed the ride (Sharpe 0.65 vs 0.45 for holding).</p></div>
+<div class="scroll"><table class="stack"><thead><tr><th>Strategy</th><th class="n">Trades</th><th class="n">Net</th><th class="n">t</th><th>Verdict</th></tr></thead><tbody id="tHedge"></tbody></table></div>
+</div></section>
+
+<section class="band alt" id="positioning"><div class="wrap two">
+<div><h2>Open-interest signals only rode the market up</h2>
+<p>24 stock signals from futures open interest, rollover, basis and the market-wide position limit. Many clear t 2.39, but each was compared with simply holding the same stocks over the same days, and none beat it.</p>
+<p><b>Example.</b> High rollover with rising cost of carry, bought the day before expiry and held 120 sessions: +11.3% a trade, t 4.74 over 668 trades, yet holding the stocks did as well.</p>
+<p>Standalone tests of NIFTY put-call ratio, rollover direction and FII index-futures positioning were also rejected.</p></div>
+<div class="scroll"><table class="stack"><thead><tr><th>Signal (hold 120 sessions)</th><th class="n">Trades</th><th class="n">Net %/trade</th><th class="n">t</th><th>Verdict</th></tr></thead><tbody id="tPos"></tbody></table></div>
+</div></section>
+
+<section class="band" id="paper"><div class="wrap">
+<h2>Paper loops and earlier studies</h2>
+<p class="ex" style="margin:0 0 10px">Paper results are live forward tests on real prices with no real money; they are not verdicts until their review dates.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Strategy</th><th>Backtest verdict</th><th>Live paper result</th><th>Next step</th></tr></thead><tbody id="tPaper"></tbody></table></div>
+</div></section>
+
+<section class="band alt" id="takeaways"><div class="wrap">
+<h2>What the tests say</h2>
+<div class="take">
+<div><b>Filter, don't sell blindly</b>Premium selling pays only when implied volatility is clearly above realised. Unfiltered strangles and straddles fail, and their worst weeks are 3–4 times deeper.</div>
+<div><b>Costs kill multi-leg trades at 1 lot</b>A 4-leg iron condor pays about ₹650 a trade in costs, which is most of its edge. Stock-option costs of about 3.5% of premium sink most stock-option ideas.</div>
+<div><b>A high t isn't enough</b>Open-interest signals reached t 4.8 and still lost to holding the same stocks. Always compare against holding, and against random entries.</div>
+</div>
+<h2 style="margin-top:34px">How could this fail?</h2>
+<ul>
+<li>The one pass rests on 86 trades. With hundreds of ideas tried, a t of 2.75 can still be luck, which is why it is on paper first (kill rule: net below zero at the 30-Jun-2027 review, minimum 20 trades).</li>
+<li>End-of-day prices cannot show intraday stop-outs. A naked strangle's real losses on a gap day can exceed the backtest's worst case.</li>
+<li>Old Dhan rolling-series backtests (straddle 74% win, iron condor) were found invalid on 29-Sep and are not used here.</li>
+<li>Live use of a naked strangle or straddle needs margin of roughly ₹1.5–3.5 lakh a lot.</li>
+</ul>
+</div></section>
+
+<footer class="band"><div class="wrap">Sources: our research engine's trial log, pre-registered study scripts and paper-trading records. Educational research, not investment advice or trade signals. Net figures are per 1 NIFTY lot after costs unless marked %.</div></footer>
+
+<script>
+{
+const P="p",F="f",O="o";
+const sell=[
+["VRP-filtered weekly strangle, ~0.15 delta",86,1500,2.75,P],
+["Weekly short straddle, only when ATM IV > 1.1× VIX",23,9503,1.88,F],
+["Weekly short strangle ±2%",360,661,1.31,F],
+["Weekly short strangle ±3%",360,463,1.21,F],
+["Weekly: sell the 2% OTM option away from the trend",350,440,1.21,F],
+["Weekly short strangle ±4%",360,367,1.17,F],
+["Weekly condor ±2/4%, IV − RV20 > 3",67,860,1.10,F],
+["VRP-filtered monthly strangle",18,2824,0.85,F],
+["Weekly ATM short straddle to expiry",360,490,0.62,F],
+["Weekly strangle ±3%, only when VIX > 15",181,440,0.59,F],
+["Monthly broken-wing put butterfly",82,612,0.54,F],
+["Monthly cash-style put write 3% OTM",82,1100,0.36,F],
+["Weekly iron condor ±2/4%",360,57,0.18,F],
+["Monthly iron fly, ±4% wings",82,-1659,-0.82,F],
+["Monthly short strangle ±5%",82,-1143,-0.42,F]];
+const buy=[
+["Weekly long call, 60-day high, VIX rank < 30%",23,"₹1,166",0.97,F],
+["Weekly long ATM straddle when VIX < 12",64,"₹1,435",0.86,F],
+["Call ratio backspread, monthly, VIX rank < 20%",23,"₹772",0.34,F],
+["Pre-results long straddle, F&O stocks",4682,"−0.8%",-0.46,F],
+["Call ratio backspread, weekly, VIX rank < 20%",102,"−₹701",-1.06,F]];
+const hedge=[
+["VRP iron fly, weekly, ±5% wings",34,"₹3,936",1.54,F],
+["Pre-results calendar, F&O stocks",311,"+0.09% of spot",1.37,F],
+["Long future + 5% OTM put, monthly",82,"₹1,885",0.36,F],
+["Long future + 2% OTM call, monthly",82,"−₹622",-0.12,F],
+["RELIANCE covered call (real prices)","—","9.3% a year vs 9.5% holding","—",F],
+["RELIANCE collar (real prices)","—","4.4% a year, drawdown −5%","—",F]];
+const pos=[
+["Short build-up exhaustion",1534,5.72,4.82],
+["High rollover + rising carry",668,11.31,4.74],
+["OI above 80% of market-wide limit",270,15.73,3.96],
+["Negative basis (future at a discount)",1938,5.50,3.93],
+["Long build-up",978,7.91,3.85],
+["Short covering",830,9.63,3.75],
+["Price-OI divergence",593,7.21,3.29],
+["High delivery % + long build-up",66,12.53,2.21]];
+const paper=[
+["15-min NIFTY ORB, option buying","Failed the bar (t 2.23 vs 2.50), run as a forward test","20 trades, +₹10,977, profit factor 1.30; calls +₹16.9k, puts −₹5.9k","Verdict after 60 days, about end of Jan 2027"],
+["VRP-filtered weekly strangle","Passed (t 2.75)","No trade yet: on 9-Dec VIX 14.45 was below realised 15.69, so it skipped","Kill rule review 30-Jun-2027"],
+["Hourly ATM short straddle","Inconclusive: needs real intraday option prices","+₹39,727 realized","Review 15-Jan-2027"],
+["News-sentiment long option","Untestable on history","−₹4,133","Review 15-Jan-2027"],
+["12 paid-ad intraday option algos","All 12 failed","Paper-tracked","Closed"],
+["Implied expiry range (F&O pulse)","Passed 9 of 9","Used daily at 10:00","In use"],
+["Max pain and OI walls","Failed 0 of 9","—","Never used as levels"],
+["Iron condor, credit spreads, calendar, bear put spread","Failed on 6 years of real prices","Retired 30-Sep","Closed"],
+["Rollover excess forward test","Pre-registered 5-Oct","12 monthly expiries","Verdict about Oct 2027"]];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const vd=v=>`<span class="v ${v}">${v===P?"PASS":v===F?"FAIL":"OPEN"}</span>`;
+const fmt=n=>typeof n==="number"?n.toLocaleString("en-IN"):esc(n);
+const rs=n=>(n<0?"−₹":"₹")+Math.abs(n).toLocaleString("en-IN");
+const tt=n=>typeof n==="number"?n.toFixed(2).replace("-","−"):esc(n);
+document.getElementById("tSell").innerHTML=sell.map(r=>`<tr><td>${esc(r[0])}</td><td class="n">${fmt(r[1])}</td><td class="n">${rs(r[2])}</td><td class="n">${tt(r[3])}</td><td>${vd(r[4])}</td></tr>`).join("")+`<tr><td class="ex" colspan="5">Plus 12 more variants (jade lizard, ratio spreads, iron condors, VIX-rank strangles), all t below 0.6.</td></tr>`;
+document.getElementById("tBuy").innerHTML=buy.map(r=>`<tr><td>${esc(r[0])}</td><td class="n">${fmt(r[1])}</td><td class="n">${esc(r[2])}</td><td class="n">${tt(r[3])}</td><td>${vd(r[4])}</td></tr>`).join("");
+document.getElementById("tHedge").innerHTML=hedge.map(r=>`<tr><td>${esc(r[0])}</td><td class="n">${fmt(r[1])}</td><td class="n">${esc(r[2])}</td><td class="n">${tt(r[3])}</td><td>${vd(r[4])}</td></tr>`).join("");
+document.getElementById("tPos").innerHTML=pos.map(r=>`<tr><td>${esc(r[0])}</td><td class="n">${fmt(r[1])}</td><td class="n">+${r[2].toFixed(1)}%</td><td class="n">${tt(r[3])}</td><td><span class="v f">FAIL</span> <span class="ex">no better than holding</span></td></tr>`).join("");
+document.getElementById("tPaper").innerHTML=paper.map(r=>`<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td></tr>`).join("");
+
+const BAR=2.39;
+const rows=[
+["Selling options",[1.21,1.31,0.18,0.62,0.40,-0.42,0.36,0.18,0.59,-0.82,1.21,1.17,0.66,-0.11,1.88,-0.14,0.26,0.54,0.25,0.10,-0.01,-0.52,-0.02,1.10,0.85,0.54],[2.75]],
+["Buying volatility",[0.86,-1.06,0.34,0.97,-0.91,-0.46],[]],
+["Hedged",[-0.12,0.36,1.54,-0.58,1.37],[]],
+["F&O positioning",[0.65,1.78,3.85,1.70,2.28,3.75,1.50,2.69,4.82,2.66,3.88,4.74,1.56,3.24,3.93,1.66,2.73,3.29,0.63,1.80,2.21,1.68,3.33,3.96],[]],
+["Intraday ORB (paper)",[2.23],[]]];
+const s=document.getElementById("strip");
+const draw=()=>{
+ const W=s.clientWidth,H=s.clientHeight,narrow=W<520;
+ const L=narrow?12:168,R=16,T=34,B=40,lo=-1.5,hi=5.2;
+ const x=t=>L+(t-lo)/(hi-lo)*(W-L-R);
+ const rh=(H-T-B)/rows.length;
+ let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+ let g="";
+ for(let t=-1;t<=5;t++){if(narrow&&t%2)continue;g+=`<line x1="${x(t)}" x2="${x(t)}" y1="${T-6}" y2="${H-B}" stroke="var(--rule)"/><text x="${x(t)}" y="${H-B+20}" text-anchor="middle" fill="var(--mut)">${t<0?"−"+(-t):t}</text>`;}
+ g+=`<text x="${W-R}" y="${H-6}" text-anchor="end" fill="var(--mut)">t-statistic (months grouped)</text>`;
+ g+=`<line x1="${x(BAR)}" x2="${x(BAR)}" y1="${T-14}" y2="${H-B}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="4 3"/><text x="${x(BAR)+6}" y="${T-18}">Pass bar 2.39</text>`;
+ rows.forEach((r,i)=>{
+  const y0=T+i*rh,cy=y0+rh/2;
+  if(i)g+=`<line x1="${narrow?0:L-8}" x2="${W-R}" y1="${y0}" y2="${y0}" stroke="var(--rule)"/>`;
+  g+=narrow?`<text x="${L}" y="${y0+15}" font-weight="600">${esc(r[0])}</text>`:`<text x="${L-14}" y="${cy+4}" text-anchor="end" font-weight="600">${esc(r[0])}</text>`;
+  const top=narrow?y0+22:y0+10,span=(narrow?y0+rh-8:y0+rh-10)-top;
+  r[1].forEach(t=>{const yy=top+rnd()*span,c=(t>=BAR&&r[0]!=="Intraday ORB (paper)")?"var(--brick)":"var(--dot)";g+=`<circle cx="${x(t)}" cy="${yy}" r="5.5" fill="${c}" fill-opacity=".85"/>`;});
+  r[2].forEach(t=>{const yy=top+span*.35;g+=`<circle cx="${x(t)}" cy="${yy}" r="8" fill="var(--teal)" stroke="var(--bg)" stroke-width="2"/><text x="${x(t)+12}" y="${yy+4}" fill="var(--teal)" font-weight="600">VRP strangle, t 2.75</text>`;});
+ });
+ s.innerHTML=g;
+};
+const ro=new ResizeObserver(draw);ro.observe(s);
+}
+</script>
+</body>
+</html>
