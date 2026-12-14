@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sample report: 52-week high breakout, tested</title>
+<meta name="claude:search" content="A sample Strategy Tester report: a plain-English trading idea (buy NSE stocks at a new 52-week high on strong volume, 7% stop, 10-day hold) turned into rules and tested on 2016-2026 NSE data after Zerodha costs. Fails all seven checks.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a research bulletin, finding first, ruled tables
+   IDEA a central bank's statistical bulletin page: one strip chart, then numbered-free ruled tables of results
+   PICTURE strip chart, one row per strategy family, each dot a strategy at its t-statistic, pass bar as a vertical rule
+   COLOUR white ground, ink #14161a, deep teal #0b5d63 for the pass, brick #b4442b for high-t failures, rule grey; night #0d1416
+   TYPE Libre Caslon Text for title and headings + Inter for text and figures
+   LAYOUT title and finding across the top, figures row, chart full width; tables in bands below; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e6ebec);--mut:light-dark(#5b636b,#9aa6ab);--rule:light-dark(#d9dde0,#26343a);--teal:light-dark(#0b5d63,#4fc1c9);--brick:light-dark(#b4442b,#ee8a70);--dot:light-dark(#8a949c,#6f7f86);--panel:light-dark(#f4f6f6,#121d21)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,52px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;letter-spacing:-.02em;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,4.6vw,50px);max-width:20ch}
+h2{font-size:clamp(23px,2.6vw,30px);margin-bottom:12px}
+.lede{font-size:17px;max-width:68ch;margin:14px 0 0}
+.meta{color:var(--mut);font-size:14px;margin-top:10px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:0;border-top:1px solid var(--ink);margin-top:26px}
+.figs div{padding:12px 16px 12px 0;border-bottom:1px solid var(--rule)}
+.figs b{display:block;font:400 clamp(28px,3.4vw,40px)/1.1 "Libre Caslon Text",Georgia,serif;white-space:nowrap}
+.figs span{color:var(--mut);font-size:14px}
+.teal{color:var(--teal)}.brick{color:var(--brick)}
+.fig{position:relative;min-height:400px;margin-top:22px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Inter,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.key{display:flex;flex-wrap:wrap;gap:6px 20px;color:var(--mut);font-size:14px;margin-top:8px}
+.key i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.nav{display:flex;gap:18px;overflow-x:auto;border-block:1px solid var(--rule);padding:10px max(5vw,16px);font-size:14px;background:var(--bg)}
+.nav a{flex:none;color:var(--ink);text-decoration:none}.nav a:hover{color:var(--teal)}
+@media(min-width:900px){.nav{position:sticky;top:0;z-index:2}}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.2fr);gap:clamp(18px,3vw,44px)}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.two p{margin:0 0 10px;max-width:60ch}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:600;font-size:13px;color:var(--mut);border-bottom:1px solid var(--ink);padding:8px 10px 6px 0}
+td{border-bottom:1px solid var(--rule);padding:9px 10px 9px 0;vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.v{font-weight:600;white-space:nowrap}.v.p{color:var(--teal)}.v.f{color:var(--brick)}.v.o{color:var(--mut)}
+.ex{color:var(--mut);font-size:14px}
+.take{display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:18px;margin-top:6px}
+.take div{border-top:2px solid var(--ink);padding-top:10px}
+.take b{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;font-size:20px;display:block;margin-bottom:4px}
+.alt{background:var(--panel)}
+ul{margin:6px 0 0;padding-left:20px}li{margin:4px 0}
+footer{color:var(--mut);font-size:13px}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 6px 6px 0}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--rule)}.stack td{border:0;padding:2px 0;display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px;text-align:left}.stack td::before{content:attr(data-l);color:var(--mut)}.stack td.n{text-align:left}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head><body>
+<nav class="nav"><a href="./">&larr; Strategy Graveyard</a><a href="fno.html">F&amp;O scorecard</a><a href="#checks">The 7 checks</a><a href="#years">Year by year</a><a href="#fail">How could this fail?</a></nav>
+<section class="band"><div class="wrap">
+<p class="meta">Sample report from Strategy Tester &middot; run 14-Dec-2026 &middot; NSE daily data 08-Jan-2016 to 27-Nov-2026</p>
+<h1>&ldquo;Buy new 52-week highs on strong volume&rdquo; lost money after costs in 10 of 11 years</h1>
+<p class="lede">The idea as typed in plain English: <i>&ldquo;buy when a stock makes a new 52 week high with strong volume, sell after 10 days or if it falls 7%&rdquo;</i>. The AI turned it into the exact rules below; the tester then ran it on every NSE stock and applied the same seven checks it applies to every idea.</p>
+<div class="figs"><div><b>14,222</b><span>trades, all NSE stocks</span></div><div><b class="brick">&minus;0.77%</b><span>average trade after costs</span></div><div><b>0.40%</b><span>Zerodha delivery costs per round trip</span></div><div><b class="brick">0 of 7</b><span>checks passed &middot; verdict FAIL</span></div></div>
+</div></section>
+<section class="band alt"><div class="wrap two"><div><h2>The rules, exactly</h2><p>Nothing is left vague. Change any number and it counts as a new version of the idea, and the luck test gets stricter.</p></div>
+<div><table><tbody>
+<tr><td>Buy when</td><td>today&rsquo;s close is above the highest close of the last 252 days, <b>and</b> volume is at least 2&times; its 20-day average</td></tr>
+<tr><td>Entry</td><td>next day&rsquo;s open</td></tr>
+<tr><td>Exit</td><td>after 10 trading days, or a 7% stop loss</td></tr>
+<tr><td>Stocks</td><td>price above &#8377;20 and at least &#8377;1 crore traded a day</td></tr>
+<tr><td>Costs</td><td>Zerodha delivery (CNC): STT, stamp duty, exchange and SEBI fees, GST, DP charge, plus 0.05% slippage, on &#8377;20,000 a trade</td></tr>
+</tbody></table></div></div></section>
+<section class="band" id="checks"><div class="wrap"><h2>The seven checks, all must pass</h2>
+<p class="lede">Before costs the idea already lost 0.37% a trade. Stocks bought at random on the same days did better, so it fails the random-entry check too: beats 0% of 200 runs.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Check</th><th class="n">Result</th><th>Verdict</th></tr></thead><tbody><tr><td>Net of costs per trade &gt; 0</td><td class="n">-0.774%</td><td class="v f">FAIL</td></tr><tr><td>Per-day t-stat &gt;= 2.00 (1 variant(s) of this idea so far)</td><td class="n">t = -5.77</td><td class="v f">FAIL</td></tr><tr><td>First half positive</td><td class="n">-0.687% (t -3.63)</td><td class="v f">FAIL</td></tr><tr><td>Second half positive</td><td class="n">-0.783% (t -4.58)</td><td class="v f">FAIL</td></tr><tr><td>Beats 95% of 200 random-entry runs</td><td class="n">beats 0%</td><td class="v f">FAIL</td></tr><tr><td>Still positive at 2x costs</td><td class="n">-1.176%</td><td class="v f">FAIL</td></tr><tr><td>Best 3 years &lt; 80% of profit</td><td class="n">100%</td><td class="v f">FAIL</td></tr></tbody></table></div></div></section>
+<section class="band alt" id="years"><div class="wrap"><h2>Year by year</h2><p class="lede">Only 2023 was positive, and even then it trailed the average stock.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Year</th><th class="n">Trades</th><th class="n">After costs, avg</th><th class="n">Win %</th><th class="n">vs average stock</th></tr></thead><tbody><tr><td>2016</td><td class="n">686</td><td class="n">-1.108%</td><td class="n">37%</td><td class="n">-0.805%</td></tr><tr><td>2017</td><td class="n">1,498</td><td class="n">-0.099%</td><td class="n">42%</td><td class="n">-0.642%</td></tr><tr><td>2018</td><td class="n">534</td><td class="n">-2.629%</td><td class="n">29%</td><td class="n">+0.642%</td></tr><tr><td>2019</td><td class="n">274</td><td class="n">-1.461%</td><td class="n">42%</td><td class="n">-0.286%</td></tr><tr><td>2020</td><td class="n">856</td><td class="n">-0.646%</td><td class="n">37%</td><td class="n">-1.549%</td></tr><tr><td>2021</td><td class="n">2,555</td><td class="n">-0.305%</td><td class="n">36%</td><td class="n">-1.026%</td></tr><tr><td>2022</td><td class="n">1,126</td><td class="n">-1.661%</td><td class="n">31%</td><td class="n">-0.422%</td></tr><tr><td>2023</td><td class="n">2,275</td><td class="n">+0.242%</td><td class="n">44%</td><td class="n">-0.862%</td></tr><tr><td>2024</td><td class="n">2,540</td><td class="n">-1.629%</td><td class="n">33%</td><td class="n">-1.202%</td></tr><tr><td>2025</td><td class="n">728</td><td class="n">-0.348%</td><td class="n">41%</td><td class="n">+0.818%</td></tr><tr><td>2026</td><td class="n">1,150</td><td class="n">-1.094%</td><td class="n">37%</td><td class="n">-0.371%</td></tr></tbody></table></div></div></section>
+<section class="band" id="fail"><div class="wrap two"><div><h2>How could this fail?</h2><p>Every report ends with this list. It says what the test cannot see.</p></div><div><ul><li>Entry at the next OPEN assumes a fill at the official open price; gap-ups often fill worse.</li><li>The edge before costs (-0.372%) is smaller than 2x the cost (0.402%): a small change in charges or slippage flips the result.</li><li>The best 3 years make 100% of the profit: it may be a few lucky periods.</li><li>Stops/targets are checked on daily high/low; if both are touched the same day the STOP is assumed first (conservative), but the real order inside the day is unknown.</li><li>Survivorship: stocks that were delisted are included only while they traded; companies that changed symbol appear as two stocks.</li><li>Variants: this is variant 1 of the idea &#x27;New 52-week highs on heavy volume keep rising&#x27;. Each new variant raises the t-stat needed, because trying many versions finds luck.</li><li>A PASS here is a reason to PAPER-trade it, not to put money in: the future can differ from the past.</li></ul></div></div></section>
+<section class="band alt"><div class="wrap two"><div><h2>Test your own idea</h2></div><div>
+<p>Strategy Tester runs on your own computer: type an idea in plain English or write the rules yourself, and you get this same report on any NSE stock idea. Free NSE data, real costs, the same seven checks every time.</p>
+<p><a href="https://paras090.github.io/paras-algolab/"><b>Strategy Tester: &#8377;1,999 launch price &rarr;</b></a></p>
+<p class="ex">Not tips, signals or recommendations, and it places no orders. A PASS means &ldquo;worth paper trading&rdquo;, not guaranteed profit. Past results do not predict future ones.</p>
+</div></div></section>
+<footer class="band"><div class="wrap">Paras AlgoLab &middot; research only &middot; <a href="./">Strategy Graveyard</a></div></footer>
+</body></html>
